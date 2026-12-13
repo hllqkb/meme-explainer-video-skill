@@ -5,6 +5,7 @@
 | 统筹、写稿、配画面、写代码 | Claude（在 Claude Code 里） | 全程一个会话，稿子和 shots.json 都是它写的 |
 | 配音，免费 | edge-tts，`zh-CN-YunjianNeural`，语速 +20% | 能拿到逐字时间，字幕最准；声音偏播音腔 |
 | 配音，更像真人 | ElevenLabs `eleven_v4`，声音 Liam，速度 1.15，语言 zh | 没有逐字时间；中文偶尔念错，要转写核对 |
+| 配音，推荐 | 自己录，或剪映自带的配音；背景音乐用剪映音频库 | 讲文档类视频首选，AI 声只当样片和节奏参考 |
 | 核对配音 | 任意语音转文字模型，我们用的是 Gemini 的转写 | 逐段转写后和稿子比相似度 |
 | 画面渲染 | HyperFrames 0.10.39（Apache-2.0）加 GSAP | 把一个 HTML 页面逐帧渲染成 MP4 |
 | 渲染在哪跑 | GitHub Actions，ubuntu-latest | 六分钟的片子约 20 分钟 |
