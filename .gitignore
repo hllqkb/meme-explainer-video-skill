@@ -1,0 +1,6 @@
+out/
+index.html
+film.srt
+__pycache__/
+.hyperframes/
+node_modules/

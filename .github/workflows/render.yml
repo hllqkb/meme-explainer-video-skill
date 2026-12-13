@@ -1,0 +1,45 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project directory that holds shots.json
+        default: skills/meme-explainer-video/example
+      voice:
+        description: tts (edge-tts) or clips (pre-made voice/pNN.mp3)
+        default: tts
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      HYPERFRAMES_SKIP_SKILLS: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fonts, ffmpeg, edge-tts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk ffmpeg
+          fc-cache -f
+          pip install edge-tts
+      - name: Voice and composition
+        run: python3 skills/meme-explainer-video/scripts/build.py "${{ inputs.project }}" --${{ inputs.voice }}
+      - name: Render
+        working-directory: ${{ inputs.project }}
+        run: |
+          npx --yes hyperframes@0.10.39 telemetry disable || true
+          npx --yes hyperframes@0.10.39 render -o out/film-silent.mp4 --fps 30 --quiet
+          ffmpeg -v error -y -i out/voice.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 out/voice-norm.wav
+          ffmpeg -v error -y -i out/film-silent.mp4 -i out/voice-norm.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart out/film.mp4
+          cp film.srt out/
+      - name: Publish as release asset
+        working-directory: ${{ inputs.project }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "film-${{ github.run_number }}" out/film.mp4 out/voice-norm.wav out/film.srt --title "film-${{ github.run_number }}" --notes "render output" --target "$GITHUB_SHA"
